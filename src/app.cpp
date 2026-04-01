@@ -4,6 +4,7 @@
 #include "ui/command_bar.hpp"
 #include "ui/theme.hpp"
 #include "io/file_io.hpp"
+#include "syntax/languages.hpp"
 #include <ftxui/dom/elements.hpp>
 #include <ftxui/component/event.hpp>
 #include <iostream>
@@ -36,8 +37,10 @@ Element App::Render() {
     size_t cursor_r = buffer.get_cursor_line();
     size_t cursor_c = buffer.get_cursor_col();
     
+    Syntax::Highlighter* hl = Syntax::get_highlighter_for_file(filename);
+    
     for (size_t i = 0; i < lines.size(); ++i) {
-        if (i == cursor_r) {
+        if (i == cursor_r && mode != Mode::Normal) {
             std::string line = lines[i];
             std::string pre = line.substr(0, cursor_c);
             std::string c = (cursor_c < line.length()) ? line.substr(cursor_c, 1) : " ";
@@ -48,8 +51,12 @@ Element App::Render() {
                 text(c) | inverted,
                 text(post) | color(Theme::Fg)
             }));
+        } else if (i == cursor_r && mode == Mode::Normal) {
+            auto formatted = Syntax::render_line(lines[i], hl);
+            elements.push_back(hbox(formatted) | bgcolor(Theme::CurrentLine));
         } else {
-            elements.push_back(text(lines[i]) | color(Theme::Fg));
+            auto formatted = Syntax::render_line(lines[i], hl);
+            elements.push_back(hbox(formatted));
         }
     }
     
