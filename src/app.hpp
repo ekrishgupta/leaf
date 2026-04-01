@@ -1,14 +1,9 @@
 #pragma once
 
 #include "editor/buffer.hpp"
+#include "input/modes.hpp"
 #include <ftxui/component/component.hpp>
 #include <ftxui/component/screen_interactive.hpp>
-
-enum class Mode {
-    Normal,
-    Insert,
-    Command
-};
 
 class App {
 public:
@@ -17,6 +12,7 @@ public:
 
 private:
     std::string filename;
+    std::string command_buffer; // holds typed commands
     ftxui::ScreenInteractive screen;
     Buffer buffer;
     Mode mode;
