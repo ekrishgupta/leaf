@@ -23,6 +23,17 @@ void Buffer::insert(const std::string& str) {
     }
 }
 
+void Buffer::set_lines(const std::vector<std::string>& new_lines) {
+    if (new_lines.empty()) {
+        lines = {""};
+    } else {
+        lines = new_lines;
+    }
+    cursor_row = 0;
+    cursor_col = 0;
+    preferred_col = 0;
+}
+
 void Buffer::backspace() {
     if (cursor_col > 0) {
         cursor_col--;

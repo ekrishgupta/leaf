@@ -13,6 +13,9 @@ public:
     // Insert a string
     void insert(const std::string& str);
 
+    // Set buffer content (for loading)
+    void set_lines(const std::vector<std::string>& new_lines);
+
     // Delete a character before cursor
     void backspace();
 

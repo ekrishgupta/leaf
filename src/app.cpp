@@ -1,6 +1,8 @@
 #include "app.hpp"
 #include "ui/status_bar.hpp"
+#include "ui/line_numbers.hpp"
 #include "ui/theme.hpp"
+#include "io/file_io.hpp"
 #include <ftxui/dom/elements.hpp>
 #include <iostream>
 
@@ -9,6 +11,12 @@ using namespace ftxui;
 App::App(std::string filename) : filename(filename), screen(ScreenInteractive::Fullscreen()), mode(Mode::Normal) {
     editor_component = Renderer([&] { return Render(); });
     
+    // Attempt to load file
+    std::vector<std::string> lines;
+    if (IO::read_file(filename, lines)) {
+        buffer.set_lines(lines);
+    }
+
     editor_component |= CatchEvent([&](Event event) {
         return HandleEvent(event);
     });
@@ -43,13 +51,32 @@ Element App::Render() {
         }
     }
     
+    // We render the lines and the line numbers side-by-side
+    auto editor_content = hbox({
+        UI::render_line_numbers(0, lines.size() - 1, cursor_r),
+        vbox(elements) | flex
+    });
+
     return vbox({
-        vbox(elements) | flex,
+        editor_content | flex,
         UI::render_status_bar(mode, filename, cursor_r, cursor_c)
     }) | bgcolor(Theme::Bg);
 }
 
 bool App::HandleEvent(Event event) {
+    // Global Save: Ctrl+S
+    if (event == Event::Special({19})) { // Ctrl+S is usually ASCII 19 (DC3)
+        auto lines = buffer.get_lines();
+        IO::write_file(filename, lines);
+        return true;
+    }
+
+    // Global Quit: Ctrl+Q
+    if (event == Event::Special({17})) { // Ctrl+Q is usually ASCII 17 (DC1)
+        screen.ExitLoopClosure()();
+        return true;
+    }
+
     if (event == Event::Character('q') && mode == Mode::Normal) {
         screen.ExitLoopClosure()();
         return true;
