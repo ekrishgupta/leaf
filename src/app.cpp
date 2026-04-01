@@ -1,10 +1,12 @@
 #include "app.hpp"
+#include "ui/status_bar.hpp"
+#include "ui/theme.hpp"
 #include <ftxui/dom/elements.hpp>
 #include <iostream>
 
 using namespace ftxui;
 
-App::App() : screen(ScreenInteractive::Fullscreen()), mode(Mode::Normal) {
+App::App(std::string filename) : filename(filename), screen(ScreenInteractive::Fullscreen()), mode(Mode::Normal) {
     editor_component = Renderer([&] { return Render(); });
     
     editor_component |= CatchEvent([&](Event event) {
@@ -32,26 +34,19 @@ Element App::Render() {
             std::string post = (cursor_c < line.length()) ? line.substr(cursor_c + 1) : "";
             
             elements.push_back(hbox({
-                text(pre),
+                text(pre) | color(Theme::Fg),
                 text(c) | inverted,
-                text(post)
+                text(post) | color(Theme::Fg)
             }));
         } else {
-            elements.push_back(text(lines[i]));
+            elements.push_back(text(lines[i]) | color(Theme::Fg));
         }
     }
     
-    std::string mode_str = (mode == Mode::Normal) ? "NORMAL" : (mode == Mode::Insert ? "INSERT" : "COMMAND");
-    
     return vbox({
         vbox(elements) | flex,
-        separator(),
-        hbox({
-            text(" " + mode_str + " ") | inverted | bold,
-            text(" | "),
-            text("Ln " + std::to_string(cursor_r + 1) + ", Col " + std::to_string(cursor_c + 1))
-        })
-    }) | border;
+        UI::render_status_bar(mode, filename, cursor_r, cursor_c)
+    }) | bgcolor(Theme::Bg);
 }
 
 bool App::HandleEvent(Event event) {

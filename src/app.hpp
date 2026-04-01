@@ -12,10 +12,11 @@ enum class Mode {
 
 class App {
 public:
-    App();
+    App(std::string filename = "New File");
     void Run();
 
 private:
+    std::string filename;
     ftxui::ScreenInteractive screen;
     Buffer buffer;
     Mode mode;
