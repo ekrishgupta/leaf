@@ -1,0 +1,16 @@
+# CMake
+build/
+cmake-build-*/
+out/
+
+# Object files
+*.o
+*.obj
+
+# Core dumps
+*.core
+
+# Executables
+*.exe
+*.out
+*.app
